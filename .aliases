@@ -1,0 +1,56 @@
+#!/bin/bash
+# Shell aliases for Drupal 11 development
+# Source this file in your shell: source .aliases
+# Or add to your ~/.bashrc: source /path/to/project/.aliases
+
+# Docker Compose aliases
+alias dcup='docker compose up -d'
+alias dcdown='docker compose down'
+alias dclogs='docker compose logs -f'
+alias dcps='docker compose ps'
+
+# Drush - runs inside the drupal container
+alias drush='docker exec drupal11 vendor/bin/drush --root=/opt/drupal/web'
+
+# Composer - runs inside the drupal container
+alias composer='docker exec drupal11 composer'
+
+# Quick cache clear
+alias drushcr='docker exec drupal11 vendor/bin/drush --root=/opt/drupal/web cr'
+
+# Database update
+alias drushupdb='docker exec drupal11 vendor/bin/drush --root=/opt/drupal/web updb'
+
+# Connect to Drupal container shell
+alias drupal-shell='docker exec -it drupal11 bash'
+
+# Connect to database container shell
+alias db-shell='docker exec -it drupal_db mariadb -u drupal -pdrupal_password drupal'
+
+# Clean project - removes ALL Drupal and database data (destructive!)
+clean-project() {
+    echo "WARNING: This will DELETE all Drupal files and database data!"
+    echo "Press Ctrl+C to cancel, or Enter to continue..."
+    read
+    echo "Stopping containers..."
+    docker compose down
+
+    # Fix composer.lock if Docker created it as a directory
+    if [ -d composer.lock ]; then
+        rm -rf composer.lock
+    fi
+
+    echo "Removing Drupal files..."
+    docker run --rm -v "$(pwd)/drupal:/data" alpine sh -c "rm -rf /data/*"
+    echo "Removing database data..."
+    docker run --rm -v "$(pwd)/db_data:/data" alpine sh -c "rm -rf /data/*"
+
+    # Ensure composer.lock exists as a file (not a directory)
+    if [ ! -f composer.lock ]; then
+        echo '{}' > composer.lock
+    fi
+
+    echo "Starting containers..."
+    docker compose up -d
+    echo "Project cleaned!"
+}
