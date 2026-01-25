@@ -19,9 +19,8 @@ services:
     volumes:
       - ./docker-entrypoint.sh:/docker-entrypoint.sh:ro
       - ./drupal-apache.conf:/etc/apache2/sites-available/000-default.conf:ro
+      - ./:/host-source
       - ./drupal:/opt/drupal
-      - ./composer.json:/opt/drupal/composer.json
-      - ./composer.lock:/opt/drupal/composer.lock
       - ./modules/custom:/opt/drupal/web/modules/custom
       - ./themes/custom:/opt/drupal/web/themes/custom
       - ./profiles/custom:/opt/drupal/web/profiles/custom
